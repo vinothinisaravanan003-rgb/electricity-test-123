@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Electricity Usage Prediction</title>
+    <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}">
+</head>
+<body>
+
+    <div class="prediction-container">
+
+        <h1>🔮 Electricity Usage Prediction</h1>
+
+        {% if is_demo %}
+
+        <div class="demo-warning">
+            <h3>⚠️ Demo Prediction</h3>
+
+            <p>
+                Actual monthly usage data is not available.
+                Sample data is used for this prediction.
+            </p>
+
+            <p>Sample Usage: 120, 135, 150 kWh</p>
+        </div>
+
+        {% endif %}
+
+        <div class="prediction-result">
+
+            <h3>Predicted Next Month Usage</h3>
+
+            <h2>{{ prediction }} kWh</h2>
+
+        </div>
+
+        <div class="prediction-chart">
+    <h3>📊 Electricity Usage Analysis</h3>
+
+    <canvas id="usageChart"></canvas>
+</div>
+
+        <a href="{% url 'appliance_list' %}">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_values|json_script:"chart-values" }}
+{{ prediction|json_script:"predicted-value" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const labels = JSON.parse(
+        document.getElementById('chart-labels').textContent
+    );
+
+    const values = JSON.parse(
+        document.getElementById('chart-values').textContent
+    );
+
+    const prediction = JSON.parse(
+        document.getElementById('predicted-value').textContent
+    );
+
+    const chartLabels = [...labels, 'Next Month'];
+
+    const actualData = [...values, null];
+
+    const predictedData = [
+        ...Array(values.length).fill(null),
+        prediction
+    ];
+
+    new Chart(document.getElementById('usageChart'), {
+        type: 'line',
+
+        data: {
+            labels: chartLabels,
+
+            datasets: [
+                {
+                    label: 'Actual Usage (kWh)',
+                    data: actualData,
+                    borderWidth: 3,
+                    tension: 0.3
+                },
+                {
+                    label: 'Predicted Usage (kWh)',
+                    data: predictedData,
+                    borderWidth: 3,
+                    borderDash: [5, 5],
+                    tension: 0.3
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Electricity Usage (kWh)'
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+
+</body>
+           

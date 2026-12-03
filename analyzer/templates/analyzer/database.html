@@ -1,0 +1,804 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Records | Electricity Analyzer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f7f4;
+            color: #26352b;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            overflow-y: auto;
+            background: #123c2b;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 35px;
+            color: #a5e6b8;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #26734d;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 35px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #174d32;
+            margin-bottom: 8px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+            border-left: 5px solid #26965b;
+        }
+
+        .card h3 {
+            color: #66756a;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            color: #17643a;
+            font-size: 30px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #e1ebe4;
+            box-shadow: 0 5px 20px rgba(18, 60, 43, 0.06);
+            transition: box-shadow 0.3s ease;
+            overflow-x: auto;
+        }
+
+        .section:hover {
+            box-shadow: 0 8px 25px rgba(18, 60, 43, 0.10);
+        }
+
+        .section h2 {
+            color: #174d32;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e5f4e9;
+        }
+
+        .empty {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+
+        .control {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin: 5px 5px 5px 0;
+            min-height: 42px;
+            outline: none;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .control:focus {
+            border-color: #26734d;
+            box-shadow: 0 0 0 3px rgba(38, 115, 77, 0.12);
+        }
+
+        .action-btn {
+            padding: 12px 20px;
+            background: #26734d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px 5px 5px 0;
+            font-size: 14px;
+            line-height: 1.2;
+            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .export-btn {
+            background: #1769aa;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        .reset-btn {
+            background: #777;
+        }
+
+        .action-btn:hover {
+            background: #174d32;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px #00000018;
+        }
+
+        .export-btn:hover {
+            background: #12558a;
+        }
+
+        .reset-btn:hover {
+            background: #5f5f5f;
+        }
+
+        .excel-btn {
+            display: inline-block;
+            background: #198754;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin: 5px 5px 15px 0;
+            font-size: 14px;
+            line-height: 1.2;
+            font-weight: bold;
+            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .excel-btn:hover {
+            background: #146c43;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px #00000018;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            background: #a83e3e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #883232;
+        }
+
+        .pagination {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .pagination a {
+            display: inline-block;
+            padding: 9px 15px;
+            background: #26734d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 3px;
+        }
+
+        .pagination a:hover {
+            background: #174d32;
+        }
+
+        .back {
+            display: inline-block;
+            background: #26734d;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .back:hover {
+            background: #174d32;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5ece7;
+            font-size: 14px;
+        }
+
+        th {
+            padding: 16px;
+            background: #e5f4e9;
+            color: #174d32;
+        }
+
+        table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fbf9;
+        }
+
+        tr:hover {
+            background: #f5faf6;
+        }
+
+        .pagination span {
+            font-weight: bold;
+            color: #174d32;
+        }
+
+        .section form {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section form label {
+            color: #174d32;
+            font-weight: 600;
+        }
+
+        .section form .control {
+            min-width: 180px;
+        }
+
+        .section form button,
+        .section form a {
+            white-space: nowrap;
+        }
+
+        .control:focus-visible,
+        .action-btn:focus-visible,
+        .excel-btn:focus-visible,
+        .logout-btn:focus-visible,
+        .back:focus-visible {
+            outline: 3px solid rgba(38, 115, 77, 0.28);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+                overflow-y: visible;
+            }
+
+            .sidebar h2 {
+                width: 100%;
+            }
+
+            .sidebar a {
+                padding: 10px;
+                margin-bottom: 5px;
+            }
+
+            .sidebar form {
+                flex: 1 0 100%;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .section form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .section form .control,
+            .section form button,
+            .section form a {
+                width: 100%;
+            }
+
+            .section form .action-btn,
+            .section form .excel-btn,
+            .section > .action-btn,
+            .section > .excel-btn {
+                width: 100%;
+                margin-left: 0;
+                margin-right: 0;
+                text-align: center;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .card h2 {
+                font-size: 25px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>⚡ Power Analyzer</h2>
+
+        <a href="{% url 'appliance_list' %}">🏠 Dashboard</a>
+        <a href="{% url 'monthly_report' %}">📊 Monthly Report</a>
+        <a href="{% url 'record_monthly_usage' %}">📝 Record Usage</a>
+        <a href="{% url 'predict_usage' %}">🤖 Prediction</a>
+        <a href="{% url 'database_view' %}" class="active">🗄️ Database</a>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                🚪 Logout
+            </button>
+        </form>
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <h1>Database Management</h1>
+            <p>View your saved PostgreSQL records</p>
+        </div>
+
+        <!-- Dashboard Cards -->
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Matching Appliances</h3>
+                <h2>{{ appliances.paginator.count }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Matching Monthly Records</h3>
+                <h2>{{ monthly_records.paginator.count }}</h2>
+            </div>
+
+        </div>
+
+        <!-- Appliance Records -->
+
+        <div class="section">
+
+            <h2>⚡ Appliance Records</h2>
+
+            <!-- Appliance Sorting Form -->
+
+            <form method="GET" style="margin-bottom: 15px;">
+
+                <input type="hidden" name="appliance"
+                       value="{{ appliance_search }}">
+
+                <input type="hidden" name="year"
+                       value="{{ selected_year }}">
+
+                <input type="hidden" name="month"
+                       value="{{ selected_month }}">
+
+                <input type="hidden" name="monthly_sort"
+                       value="{{ monthly_sort }}">
+
+                <label><strong>Sort Appliances:</strong></label>
+
+                <select name="sort" class="control"
+                        onchange="this.form.submit()">
+
+                    <option value=""
+                        {% if sort_by == '' %}selected{% endif %}>
+                        Default Order
+                    </option>
+
+                    <option value="name"
+                        {% if sort_by == 'name' %}selected{% endif %}>
+                        Name (A-Z)
+                    </option>
+
+                    <option value="name_desc"
+                        {% if sort_by == 'name_desc' %}selected{% endif %}>
+                        Name (Z-A)
+                    </option>
+
+                    <option value="power"
+                        {% if sort_by == 'power' %}selected{% endif %}>
+                        Power (Low to High)
+                    </option>
+
+                    <option value="power_desc"
+                        {% if sort_by == 'power_desc' %}selected{% endif %}>
+                        Power (High to Low)
+                    </option>
+
+                    <option value="daily"
+                        {% if sort_by == 'daily' %}selected{% endif %}>
+                        Daily Usage (Low to High)
+                    </option>
+
+                    <option value="daily_desc"
+                        {% if sort_by == 'daily_desc' %}selected{% endif %}>
+                        Daily Usage (High to Low)
+                    </option>
+
+                </select>
+
+            </form>
+
+            <!-- Appliance Search Form -->
+
+            <form method="GET" style="margin-bottom: 20px;">
+
+                <input type="hidden" name="year"
+                       value="{{ selected_year }}">
+
+                <input type="hidden" name="month"
+                       value="{{ selected_month }}">
+
+                <input type="hidden" name="sort"
+                       value="{{ sort_by }}">
+
+                <input type="hidden" name="monthly_sort"
+                       value="{{ monthly_sort }}">
+
+                <input
+                    type="text"
+                    name="appliance"
+                    placeholder="Search appliance name..."
+                    value="{{ appliance_search }}"
+                    class="control"
+                >
+
+                <button type="submit" class="action-btn">
+                    Search
+                </button>
+
+                <a href="{% url 'database_view' %}"
+                   class="action-btn reset-btn">
+                    Reset
+                </a>
+
+            </form>
+
+            <!-- Appliance CSV Export -->
+
+            <a href="{% url 'export_database_csv' 'appliances' %}?appliance={{ appliance_search|urlencode }}"
+               class="action-btn export-btn">
+                📥 Export Appliances CSV
+            </a>
+
+            <a href="{% url 'export_database_excel' 'appliances' %}"
+               class="excel-btn">
+                📊 Export Appliances Excel
+            </a>
+
+            <!-- Appliance Table -->
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Power Rating (W)</th>
+                        <th>Hours/Day</th>
+                        <th>Daily Energy (kWh)</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for appliance in appliances %}
+
+                    <tr>
+                        <td>{{ appliance.name }}</td>
+                        <td>{{ appliance.power_rating|floatformat:2 }}</td>
+                        <td>{{ appliance.hours_used_per_day|floatformat:2 }}</td>
+                        <td>{{ appliance.daily_energy_consumption|floatformat:2|default:"-" }}</td>
+                        <td>{{ appliance.created_at|date:"Y-m-d" }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No appliance records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <!-- Appliance Pagination -->
+
+            <div class="pagination">
+
+                {% if appliances.has_previous %}
+
+                    <a href="?appliance={{ appliance_search|urlencode }}&year={{ selected_year|urlencode }}&month={{ selected_month|urlencode }}&sort={{ sort_by|urlencode }}&monthly_sort={{ monthly_sort|urlencode }}&appliance_page={{ appliances.previous_page_number }}&monthly_page={{ monthly_records.number }}">
+                        ⬅ Previous
+                    </a>
+
+                {% endif %}
+
+                <span>
+                    Page {{ appliances.number }}
+                    of {{ appliances.paginator.num_pages }}
+                </span>
+
+                {% if appliances.has_next %}
+
+                    <a href="?appliance={{ appliance_search|urlencode }}&year={{ selected_year|urlencode }}&month={{ selected_month|urlencode }}&sort={{ sort_by|urlencode }}&monthly_sort={{ monthly_sort|urlencode }}&appliance_page={{ appliances.next_page_number }}&monthly_page={{ monthly_records.number }}">
+                        Next ➡
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Monthly Usage Records -->
+
+        <div class="section">
+
+            <h2>📅 Monthly Usage Records</h2>
+
+            <!-- Monthly Records Sorting -->
+
+<form method="GET" style="margin-bottom: 15px;">
+
+    <input type="hidden" name="appliance"
+           value="{{ appliance_search }}">
+
+    <input type="hidden" name="year"
+           value="{{ selected_year }}">
+
+    <input type="hidden" name="month"
+           value="{{ selected_month }}">
+
+    <input type="hidden" name="sort"
+           value="{{ sort_by }}">
+
+    <input type="hidden" name="monthly_sort"
+           value="{{ monthly_sort }}">
+
+    <label><strong>Sort Monthly Records:</strong></label>
+
+    <select name="monthly_sort" class="control"
+            onchange="this.form.submit()">
+
+        <option value=""
+            {% if monthly_sort == '' %}selected{% endif %}>
+            Default Order
+        </option>
+
+        <option value="year_new"
+            {% if monthly_sort == 'year_new' %}selected{% endif %}>
+            Latest Month First
+        </option>
+
+        <option value="year_old"
+            {% if monthly_sort == 'year_old' %}selected{% endif %}>
+            Oldest Month First
+        </option>
+
+        <option value="units_high"
+            {% if monthly_sort == 'units_high' %}selected{% endif %}>
+            Highest Usage First
+        </option>
+
+        <option value="units_low"
+            {% if monthly_sort == 'units_low' %}selected{% endif %}>
+            Lowest Usage First
+        </option>
+
+    </select>
+
+</form>
+
+            <!-- Monthly Filter Form -->
+
+            <form method="GET" style="margin-bottom: 20px;">
+
+                <input
+                    type="number"
+                    name="year"
+                    placeholder="Enter Year"
+                    value="{{ selected_year }}"
+                    class="control"
+                >
+
+                <select name="month" class="control">
+
+                    <option value="">All Months</option>
+
+                    <option value="1" {% if selected_month == "1" %}selected{% endif %}>January</option>
+                    <option value="2" {% if selected_month == "2" %}selected{% endif %}>February</option>
+                    <option value="3" {% if selected_month == "3" %}selected{% endif %}>March</option>
+                    <option value="4" {% if selected_month == "4" %}selected{% endif %}>April</option>
+                    <option value="5" {% if selected_month == "5" %}selected{% endif %}>May</option>
+                    <option value="6" {% if selected_month == "6" %}selected{% endif %}>June</option>
+                    <option value="7" {% if selected_month == "7" %}selected{% endif %}>July</option>
+                    <option value="8" {% if selected_month == "8" %}selected{% endif %}>August</option>
+                    <option value="9" {% if selected_month == "9" %}selected{% endif %}>September</option>
+                    <option value="10" {% if selected_month == "10" %}selected{% endif %}>October</option>
+                    <option value="11" {% if selected_month == "11" %}selected{% endif %}>November</option>
+                    <option value="12" {% if selected_month == "12" %}selected{% endif %}>December</option>
+
+                </select>
+
+                <input type="hidden" name="appliance"
+                       value="{{ appliance_search }}">
+
+                <input type="hidden" name="sort"
+                       value="{{ sort_by }}">
+
+                <input type="hidden" name="monthly_sort"
+                       value="{{ monthly_sort }}">
+
+                <button type="submit" class="action-btn">
+                    Filter
+                </button>
+
+                <a href="{% url 'database_view' %}"
+                   class="action-btn reset-btn">
+                    Reset
+                </a>
+
+            </form>
+
+            <!-- Monthly CSV Export -->
+
+            <a href="{% url 'export_database_csv' 'monthly' %}?year={{ selected_year }}&month={{ selected_month }}"
+               class="action-btn export-btn">
+                📥 Export Monthly Usage CSV
+            </a>
+
+            <a href="{% url 'export_database_excel' 'monthly' %}"
+   class="excel-btn">
+    📊 Export Monthly Excel
+</a>
+
+            <!-- Monthly Usage Table -->
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th>Month</th>
+                        <th>Total Units (kWh)</th>
+                        <th>Recorded At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in monthly_records %}
+
+                    <tr>
+                        <td>{{ record.year }}</td>
+                        <td>{{ record.month }}</td>
+                        <td>{{ record.total_units|floatformat:2 }}</td>
+                        <td>{{ record.recorded_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="empty">
+                            No monthly usage records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <!-- Monthly Pagination -->
+
+            <div class="pagination">
+
+                {% if monthly_records.has_previous %}
+
+                    <a href="?appliance={{ appliance_search|urlencode }}&year={{ selected_year|urlencode }}&month={{ selected_month|urlencode }}&sort={{ sort_by|urlencode }}&monthly_sort={{ monthly_sort|urlencode }}&appliance_page={{ appliances.number }}&monthly_page={{ monthly_records.previous_page_number }}">
+                        ⬅ Previous
+                    </a>
+
+                {% endif %}
+
+                <span>
+                    Page {{ monthly_records.number }}
+                    of {{ monthly_records.paginator.num_pages }}
+                </span>
+
+                {% if monthly_records.has_next %}
+
+                    <a href="?appliance={{ appliance_search|urlencode }}&year={{ selected_year|urlencode }}&month={{ selected_month|urlencode }}&sort={{ sort_by|urlencode }}&monthly_sort={{ monthly_sort|urlencode }}&appliance_page={{ appliances.number }}&monthly_page={{ monthly_records.next_page_number }}">
+                        Next ➡
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <a href="{% url 'appliance_list' %}" class="back">
+            ⬅ Back to Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

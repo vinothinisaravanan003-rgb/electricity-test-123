@@ -1,0 +1,92 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monthly Electricity Report</title>
+
+    <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}">
+</head>
+
+<body>
+
+<div class="main-content">
+
+    <section class="section-card">
+
+        <h1>Monthly Electricity Report</h1>
+
+        <h2>Report Summary</h2>
+
+        <p>
+            <strong>Total Appliances:</strong>
+            {{ total_appliances }}
+        </p>
+
+        <p>
+            <strong>Total Monthly Consumption:</strong>
+            {{ total_monthly_units|floatformat:2 }} kWh
+        </p>
+
+        <p>
+            <strong>Estimated Electricity Bill:</strong>
+            ₹ {{ estimated_bill|floatformat:2 }}
+        </p>
+
+    </section>
+
+    <section class="section-card">
+
+        <h2>Appliance Details</h2>
+
+        {% for appliance in appliances %}
+
+        <div class="appliance-card">
+
+            <h3>{{ appliance.name }}</h3>
+
+            <p>
+                Power Rating:
+                {{ appliance.power_rating }} Watts
+            </p>
+
+            <p>
+                Daily Usage:
+                {{ appliance.hours_used_per_day }} Hours
+            </p>
+
+            <p>
+                Daily Consumption:
+                {{ appliance.daily_energy_consumption|floatformat:2 }} kWh
+            </p>
+
+            <p>
+                Monthly Consumption:
+                {{ appliance.monthly_energy_consumption|floatformat:2 }} kWh
+            </p>
+
+        </div>
+
+        {% empty %}
+
+        <p>No appliances available.</p>
+
+        {% endfor %}
+
+    </section>
+
+<a href="{% url 'download_monthly_pdf' %}">
+    <button type="button">
+        📄 Download PDF Report
+    </button>
+</a>
+
+
+    <a href="{% url 'appliance_list' %}">
+        <button type="button">Back to Dashboard</button>
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Appliance</title>
+    <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}">
+</head>
+<body>
+
+    <h1>Edit Appliance</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Update Appliance</button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'appliance_list' %}">
+        Back to Appliance List
+    </a>
+
+</body>
+</html>
+

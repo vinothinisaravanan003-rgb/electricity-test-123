@@ -1,0 +1,247 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Electricity Usage Analyzer</title>
+
+    <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>⚡ Energy Analyzer</h2>
+
+        <nav>
+            <a href="/">🏠 Dashboard</a>
+            <a href="#appliances">🔌 Appliances</a>
+            <a href="#usage">📊 Energy Usage</a>
+            <a href="#bill">💰 Electricity Bill</a>
+            <a href="{% url 'monthly_report' %}">📄 Monthly Report</a>
+            <a href="{% url 'database_view' %}">🗄️ Database Records</a>
+          <form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">🚪 Logout</button>
+</form>
+        </nav>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <h1>Electricity Dashboard</h1>
+
+        <p>Logged in as: {{ request.user.username }}</p>
+
+        <p>Monitor your electricity consumption</p>
+
+
+        <!-- Add Appliance -->
+        <section class="section-card">
+
+            <h2>Add New Appliance</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit">Add Appliance</button>
+            </form>
+
+        </section>
+
+<!-- Dashboard Summary Cards -->
+<section class="summary-grid">
+
+    <div class="summary-card green-card">
+        <h3>⚡ Monthly Consumption</h3>
+        <h2>{{ total_monthly_units|floatformat:2 }}</h2>
+        <p>Units (kWh)</p>
+    </div>
+
+    <div class="summary-card blue-card">
+        <h3>Estimated Bill:</h3>
+        <h2>₹ {{ estimated_bill|floatformat:2 }}</h2>
+        <p>Estimated Amount</p>
+    </div>
+
+    <div class="summary-card orange-card">
+        <h3>🔌 Total Appliances</h3>
+        <h2>{{ appliances|length }}</h2>
+        <p>Registered Appliances</p>
+    </div>
+
+</section>
+
+<div class="card">
+    <h3>🤖 ML Prediction</h3>
+
+    <p>Predict Next Month Electricity Usage</p>
+
+    <a href="{% url 'predict_usage' %}">
+        View Prediction
+    </a>
+</div>
+
+
+<!-- Electricity Usage Chart -->
+<section class="section-card">
+
+    <h2>📊 Appliance-wise Monthly Usage</h2>
+
+    {{ chart_labels|json_script:"chart-labels" }}
+    {{ chart_values|json_script:"chart-values" }}
+
+    <div class="chart-container">
+        <canvas id="usageChart"></canvas>
+    </div>
+
+</section>
+
+
+<!-- Appliance Usage Pie Chart -->
+<section class="section-card">
+
+    <h2>🥧 Appliance Consumption Distribution</h2>
+
+    <div class="chart-container pie-container">
+        <canvas id="pieChart"></canvas>
+    </div>
+
+</section>
+
+ <!-- Appliance List -->
+        <section id="appliances" class="section-card">
+
+            <h2>Appliance List</h2>
+
+            {% for appliance in appliances %}
+
+                <div class="appliance-card">
+
+                    <h3>🔌 {{ appliance.name }}</h3>
+
+                    <p>
+                        Power: {{ appliance.power_rating }} Watts
+                    </p>
+
+                    <p>
+                        Daily Usage:
+                        {{ appliance.hours_used_per_day }} Hours
+                    </p>
+
+                    <p>
+                        Daily Consumption:
+                        {{ appliance.daily_energy_consumption }} kWh
+                    </p>
+
+                    <p>Monthly Consumption:{{ appliance.monthly_energy_consumption|floatformat:2 }} kWh</p>
+
+                    <a href="{% url 'edit_appliance' appliance.id %}">
+                        <button type="button">Edit</button>
+                    </a>
+
+                    <a href="{% url 'delete_appliance' appliance.id %}">
+                        <button type="button">Delete</button>
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <p>No appliances available.</p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const labels = JSON.parse(
+    document.getElementById('chart-labels').textContent
+);
+
+const values = JSON.parse(
+    document.getElementById('chart-values').textContent
+);
+
+const ctx = document.getElementById('usageChart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Monthly Consumption (kWh)',
+            data: values,
+            backgroundColor: '#198754',
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Units (kWh)'
+                }
+            }
+        }
+    }
+});
+
+// Appliance Usage Pie Chart
+const pieCtx = document.getElementById('pieChart');
+
+new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+        labels: labels,
+        datasets: [{
+            data: values,
+            backgroundColor: [
+                '#198754',
+                '#2563a6',
+                '#d97706',
+                '#9333ea',
+                '#dc2626',
+                '#0891b2'
+            ],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+
+
+</body>
+</html>

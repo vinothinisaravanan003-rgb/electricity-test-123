@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Record Monthly Usage</title>
+</head>
+<body>
+
+    <h1>Record Monthly Electricity Usage</h1>
+
+    {% if error %}
+        <p style="color:red;">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Save Monthly Usage</button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'appliance_list' %}">Back to Dashboard</a>
+
+</body>
+</html>
