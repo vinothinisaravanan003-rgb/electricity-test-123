@@ -8,7 +8,7 @@ from io import BytesIO
 from reportlab.pdfgen import canvas
 
 from .forms import ApplianceForm, RegisterForm, MonthlyUsageForm
-from .models import Appliance, MonthlyUsage
+from .models import Appliance, MonthlyUsage, ActivityLog
 
 from ml_model.prediction import predict_electricity_usage
 
@@ -39,6 +39,12 @@ def appliance_list(request):
             ) / 1000
 
             appliance.save()
+
+            ActivityLog.objects.create(
+                user=request.user,
+                action='Added',
+                appliance_name=appliance.name
+            )
 
             return redirect('appliance_list')
 
@@ -95,7 +101,9 @@ def appliance_list(request):
             + 300 * 4.50
             + (total_monthly_units - 500) * 6
         )
-
+    recent_activities = ActivityLog.objects.filter(
+        user=request.user
+    ).order_by('-created_at')[:5]
     return render(request, 'analyzer/appliance_list.html', {
         'appliances': appliances,
         'form': form,
@@ -103,9 +111,9 @@ def appliance_list(request):
         'estimated_bill': estimated_bill,
         'chart_labels': chart_labels,
         'chart_values': chart_values,
+        'recent_activities': recent_activities
     })
  
-
 @login_required
 def edit_appliance(request, id):
 
@@ -130,6 +138,12 @@ def edit_appliance(request, id):
 
             appliance.save()
 
+            ActivityLog.objects.create(
+                user=request.user,
+                action='Edited',
+                appliance_name=appliance.name
+            )
+
             return redirect('appliance_list')
 
     else:
@@ -139,6 +153,7 @@ def edit_appliance(request, id):
         'form': form,
         'appliance': appliance
     })
+
 
 
 @login_required
@@ -151,9 +166,12 @@ def delete_appliance(request, id):
     )
 
     if request.method == 'POST':
-
+        ActivityLog.objects.create(
+            user=request.user,
+            action='Deleted',
+            appliance_name=appliance.name
+        )
         appliance.delete()
-
         return redirect('appliance_list')
 
     return render(request, 'analyzer/delete_appliance.html', {

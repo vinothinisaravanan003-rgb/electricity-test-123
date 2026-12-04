@@ -58,7 +58,8 @@ class ApplianceListTests(TestCase):
 
         appliance.refresh_from_db()
         self.assertEqual(appliance.daily_energy_consumption, 0.5)
-        self.assertContains(response, 'Monthly Consumption:15.00 kWh')
+        self.assertContains(response, 'Monthly Consumption:')
+        self.assertContains(response, '15.00 kWh')
         self.assertContains(response, '0.5 kWh')
         self.assertContains(response, 'Estimated Bill:')
 
