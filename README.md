@@ -30,9 +30,13 @@ The Electricity Usage Analyzer helps users track their household electrical appl
 
 ## 📸 Project Screenshots
 
-### Dashboard
+## 📸 Project Screenshots
 
-![Electricity Usage Analyzer Dashboard](analyzer/screenshot/dashboard.webp)
+### 1. Dashboard
+![Electricity Usage Analyzer Dashboard](analyzer/screenshot/dashboard.png)
+
+### 2. Electricity Usage Prediction
+![Electricity Usage Prediction](analyzer/screenshot/prediction.png)
 
 ## 🛠️ Technologies Used
 
