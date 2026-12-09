@@ -6,6 +6,10 @@ A web-based **Electricity Usage Analyzer** built using Django and PostgreSQL to 
 
 The Electricity Usage Analyzer helps users track their household electrical appliances, calculate daily and monthly electricity consumption, view estimated electricity bills, and predict future electricity usage.
 
+## 📸 Dashboard Preview
+
+![Electricity Usage Analyzer Dashboard](analyzer/screenshot/dashboard.webp)
+
 ## ✨ Key Features
 
 - User Registration and Login
@@ -22,6 +26,13 @@ The Electricity Usage Analyzer helps users track their household electrical appl
 - Search, Filter, and Sort Records
 - CSV and Excel Export
 - User-wise Data Management
+
+
+## 📸 Project Screenshots
+
+### Dashboard
+
+![Electricity Usage Analyzer Dashboard](analyzer/screenshot/dashboard.webp)
 
 ## 🛠️ Technologies Used
 
