@@ -1,22 +1,12 @@
-# Electricity Usage Analyzer ⚡
+# ⚡ Electricity Usage Analyzer
 
-A web-based Electricity Usage Analyzer built using Django and PostgreSQL to monitor electricity consumption, calculate estimated electricity bills, and predict future energy usage using Machine Learning.
+A web-based **Electricity Usage Analyzer** built using Django and PostgreSQL to monitor electricity consumption, calculate estimated electricity bills, and predict future energy usage using Machine Learning.
 
 ## 🚀 Project Overview
 
 The Electricity Usage Analyzer helps users track their household electrical appliances, calculate daily and monthly electricity consumption, view estimated electricity bills, and predict future electricity usage.
 
-## 🛠️ Technologies Used
-
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap
-- **Backend:** Python, Django
-- **Database:** PostgreSQL
-- **Machine Learning:** Python, NumPy, Pandas, Scikit-learn
-- **Charts:** Chart.js
-- **PDF Generation:** ReportLab
-- **Version Control:** Git and GitHub
-
-## ✨ Features
+## ✨ Key Features
 
 - User Registration and Login
 - Add, Edit, and Delete Appliances
@@ -32,6 +22,18 @@ The Electricity Usage Analyzer helps users track their household electrical appl
 - Search, Filter, and Sort Records
 - CSV and Excel Export
 - User-wise Data Management
+
+## 🛠️ Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Frontend | HTML, CSS, JavaScript, Bootstrap |
+| Backend | Python, Django |
+| Database | PostgreSQL |
+| Machine Learning | Python, NumPy, Pandas, Scikit-learn |
+| Charts | Chart.js |
+| PDF Generation | ReportLab |
+| Version Control | Git and GitHub |
 
 ## 📂 Project Structure
 
@@ -58,6 +60,7 @@ Electricity-Usage-Analyzer/
 │   └── test_prediction.py
 │
 ├── .gitignore
+├── build.sh
 ├── manage.py
 └── requirements.txt
 ```
@@ -70,19 +73,21 @@ Electricity-Usage-Analyzer/
 git clone https://github.com/vinothinisaravanan003-rgb/electricity-test-123.git
 ```
 
-### 2. Open Project Folder
+### 2. Open the Project Folder
 
 ```bash
 cd electricity-test-123
 ```
 
-### 3. Create Virtual Environment
+### 3. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### 4. Activate Virtual Environment
+### 4. Activate the Virtual Environment
+
+**Windows:**
 
 ```bash
 venv\Scripts\activate
@@ -96,23 +101,25 @@ pip install -r requirements.txt
 
 ### 6. Configure Environment Variables
 
-Create a `.env` file and configure the Django secret key, debug setting, and PostgreSQL database credentials.
+Create a `.env` file in the project root directory.
 
-Do not upload `.env` to GitHub.
+Configure the required Django secret key, debug setting, and PostgreSQL database credentials.
 
-### 7. Apply Migrations
+**Important:** Never upload your `.env` file or expose secret keys and database passwords on GitHub.
+
+### 7. Apply Database Migrations
 
 ```bash
 python manage.py migrate
 ```
 
-### 8. Run Development Server
+### 8. Run the Development Server
 
 ```bash
 python manage.py runserver
 ```
 
-Open in browser:
+Open your browser and visit:
 
 ```text
 http://127.0.0.1:8000/
@@ -120,13 +127,13 @@ http://127.0.0.1:8000/
 
 ## 🤖 Machine Learning
 
-The project uses Linear Regression to predict the next month's electricity consumption based on available monthly usage records.
+The project uses **Linear Regression** to predict the next month's electricity consumption based on available monthly usage records.
 
 ## 👩‍💻 Developer
 
 **Vinothini S**
 
-B.Sc Information Technology
+B.Sc. Information Technology
 
 GitHub: [vinothinisaravanan003-rgb](https://github.com/vinothinisaravanan003-rgb)
 
